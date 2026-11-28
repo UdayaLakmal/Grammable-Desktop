@@ -10,7 +10,7 @@ Milestones M1–M4 are written: app shell, hotkey → popup → replace, Wayland
 | Part | State |
 |---|---|
 | `crates/grammable-core` | Done. 36 tests pass. |
-| Harper built-in checker (`backends/builtin.rs`) | Works, but slow (~7 s per check in a debug build). It also applies style lints, e.g. "stdin" → "standard input"; restrict it to spelling and grammar. |
+| Harper built-in checker (`backends/builtin.rs`) | Fixed. The dictionary and rules load once (~1 s in release, preloaded at startup when it's the default); each check then takes 5–50 ms. Only error-fixing lint kinds are applied: no style, word-choice, readability, redundancy or miscellaneous rewrites. Spelling fixes must be within 1–2 letters, and are skipped for words a style rule recognises (e.g. "stdin"). |
 | CLI mode (`src-tauri/src/cli.rs`) | Done. |
 | M1 app shell: tray, Settings window, single instance, launch at login, first-run backend | Done. Runs on Ubuntu. |
 | M2: hotkey → capture → popup → review → Replace/Copy | Written. Popup UI checked in a browser with a mock API. The Linux part targets X11: on Wayland it only reaches X11 (XWayland) apps until M3. **Windows code (`platform/windows.rs`, UI Automation) has never been compiled.** |

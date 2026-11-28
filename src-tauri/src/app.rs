@@ -123,6 +123,10 @@ pub fn run(args: &[String]) {
             }
             let shortcut = app.state::<AppState>().settings().hotkey;
             hotkey::register(app.handle(), &shortcut);
+            // The built-in checker takes a moment to load; do it now if it's the default.
+            if app.state::<AppState>().settings().default_backend == BackendId::BuiltIn {
+                grammable_core::backends::builtin::warm_up();
+            }
             if first_run {
                 let handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move { first_run_setup(handle).await });
