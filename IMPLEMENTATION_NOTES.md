@@ -16,7 +16,8 @@ Milestones M1–M4 are written: app shell, hotkey → popup → replace, Wayland
 | M2: hotkey → capture → popup → review → Replace/Copy | Written. Popup UI checked in a browser with a mock API. The Linux part targets X11: on Wayland it only reaches X11 (XWayland) apps until M3. **Windows code (`platform/windows.rs`, UI Automation) has never been compiled.** |
 | M3 Wayland (`platform/wayland.rs`) | **Works on GNOME 50**, from a fresh `.deb` install: shortcut registration, the keyboard-access dialog (in the welcome card), popup focus, menu, AI run and Replace. |
 | M4 G button (`button.rs`, `monitor.rs`, `ui/trigger.html`) | Written, never run: Windows and X11 only, and this machine is on Wayland. |
-| M5 hotkey recorder, M6 CI/release | Not started. |
+| M5 Settings and onboarding | Done. Shortcut recorder (Windows and X11; pauses the shortcut while recording), "Add running app" for excluded apps, manual shortcut steps for Wayland desktops without the shortcut portal, and the welcome card's keyboard-access step. |
+| M6 release | CI builds the Windows installer and Linux `.deb` on every push. Still to do: the tagged release workflow, AppImage/`.rpm`/`.msi`, signing, winget and the README. |
 
 ### M3: Wayland notes
 - **RemoteDesktop portal** (keyboard only) plus the **Clipboard portal** on the same session.

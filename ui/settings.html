@@ -95,6 +95,23 @@
 
       <div id="wayland" hidden>
         <h2>Wayland</h2>
+        <div class="notice warn" id="wayland-shortcut-help" hidden>
+          <strong>Set up the shortcut yourself</strong>
+          <p class="muted" style="margin:4px 0 8px">Your desktop doesn't let apps register shortcuts. Bind this command
+            to a key instead: <code>grammable --popup</code>
+            <button class="btn small" id="copy-popup-command">Copy</button></p>
+          <strong>GNOME</strong>
+          <ol>
+            <li>Open <em>Settings › Keyboard › View and Customize Shortcuts › Custom Shortcuts</em>.</li>
+            <li>Click <strong>+</strong> (Add Shortcut). Name: <em>Grammable</em>. Command: <code>grammable --popup</code>.</li>
+            <li>Click <em>Set Shortcut…</em> and press <kbd>Ctrl+Alt+G</kbd>, then <strong>Add</strong>.</li>
+          </ol>
+          <strong>KDE Plasma</strong>
+          <ol>
+            <li>Open <em>System Settings › Keyboard › Shortcuts</em> and click <em>Add New › Command or Script</em>.</li>
+            <li>Command: <code>grammable --popup</code>, then set the shortcut to <kbd>Ctrl+Alt+G</kbd>.</li>
+          </ol>
+        </div>
         <div class="card">
           <div class="row">
             <div class="label">Keyboard access<small>Grammable copies your selection and pastes the result by pressing
@@ -124,8 +141,11 @@
           <input type="number" min="1" max="200" style="width:80px" data-setting="minSelectionLength">
         </div>
         <div class="row">
-          <div class="label">Keyboard shortcut<small>Acts on the selected text in any app.</small><small id="hotkey-note"></small><small id="hotkey-error" class="error-text"></small></div>
-          <kbd id="hotkey-display">Ctrl+Alt+G</kbd>
+          <div class="label">Keyboard shortcut<small>Acts on the selected text in any app. Click it and press a new one: at least one of Ctrl, Alt or Super, plus a key.</small><small id="hotkey-note"></small><small id="hotkey-error" class="error-text"></small></div>
+          <div class="row" style="gap:6px;border:0;padding:0">
+            <button class="btn" id="hotkey-record" title="Click, then press the new shortcut"><kbd id="hotkey-display">Ctrl+Alt+G</kbd></button>
+            <button class="btn small" id="hotkey-reset" title="Back to Ctrl+Alt+G">Reset</button>
+          </div>
         </div>
         <div class="row">
           <div class="label">Launch at login</div>
@@ -179,8 +199,13 @@
         </ul>
       </div>
       <h2>Never read from these apps</h2>
+      <p class="muted" id="excluded-wayland" hidden>On Wayland, apps can't see which window is in front, so this list
+        isn't used there. Grammable copies with Ctrl+Insert instead of Ctrl+C, which doesn't interrupt programs in terminals.</p>
       <div class="card" id="excluded-list"></div>
       <div class="toolbar">
+        <select id="running-apps" title="Pick an app that's open now">
+          <option value="">Add running app…</option>
+        </select>
         <input type="text" id="new-excluded" placeholder="Process name, e.g. keepassxc">
         <button class="btn" id="add-excluded">Add</button>
         <button class="btn" id="restore-excluded">Restore Defaults</button>

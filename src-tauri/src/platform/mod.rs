@@ -106,6 +106,14 @@ pub fn activate(target: &Target) -> bool {
     imp::activate(target)
 }
 
+/// Names of running apps with windows, sorted, without duplicates.
+pub fn running_apps() -> Vec<String> {
+    let mut apps = imp::running_apps();
+    apps.sort_by_key(|a| a.to_lowercase());
+    apps.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    apps
+}
+
 pub fn probe_selection() -> Probe {
     let probe = imp::probe_selection();
     debug("platform", format!("UI Automation selection: {}", probe_kind(&probe)));

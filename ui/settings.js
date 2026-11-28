@@ -55,6 +55,8 @@ async function renderHotkeyStatus() {
     const status = await invoke("hotkey_status");
     $("#hotkey-error").textContent = status.error ?? "";
     $("#hotkey-note").textContent = status.note ?? "";
+    // Wayland without the shortcut portal (e.g. GNOME 46): bind the command by hand.
+    $("#wayland-shortcut-help").hidden = !(info?.session === "wayland" && status.error);
   } catch (e) {
     $("#hotkey-error").textContent = String(e);
   }
@@ -64,6 +66,8 @@ async function renderHotkeyStatus() {
 
 async function renderWayland() {
   const wayland = info?.session === "wayland";
+  $("#excluded-wayland").hidden = !wayland;
+  $("#running-apps").hidden = wayland;
   $("#wayland").hidden = !wayland;
   $("#onboarding-wayland").hidden = !wayland;
   if (!wayland) return;
@@ -96,15 +100,91 @@ async function allowKeyboardAccess(button, status) {
 $("#wayland-connect").addEventListener("click", () => allowKeyboardAccess($("#wayland-connect"), $("#wayland-status")));
 $("#onboarding-allow").addEventListener("click", () => allowKeyboardAccess($("#onboarding-allow"), $("#onboarding-allow-status")));
 
+$("#copy-popup-command").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText("grammable --popup");
+    $("#copy-popup-command").textContent = "Copied";
+  } catch {
+    $("#copy-popup-command").textContent = "Select and copy it";
+  }
+});
+
 $("#wayland-reset").addEventListener("click", async () => {
   await invoke("wayland_reset");
   renderWayland();
 });
 
+// MARK: Shortcut recorder
+
+const DEFAULT_HOTKEY = "Ctrl+Alt+G";
+let recording = false;
+
+/** "KeyG" → "G", "Digit1" → "1", "F5" → "F5", "Space" → "Space"; other codes as they are. */
+function keyName(code) {
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  return code;
+}
+
+async function setHotkey(hotkey) {
+  settings.hotkey = hotkey;
+  renderGeneral();
+  try {
+    await invoke("save_settings", { settings });
+  } catch (e) {
+    $("#hotkey-error").textContent = String(e);
+  }
+  renderHotkeyStatus();
+}
+
+function stopRecording() {
+  if (!recording) return;
+  recording = false;
+  $("#hotkey-record").classList.remove("primary");
+  $("#hotkey-display").textContent = settings.hotkey;
+  invoke("hotkey_pause", { paused: false }).then(renderHotkeyStatus);
+}
+
+$("#hotkey-record").addEventListener("click", () => {
+  if (recording) return stopRecording();
+  recording = true;
+  $("#hotkey-record").classList.add("primary");
+  $("#hotkey-display").textContent = "Press keys… (Esc to cancel)";
+  $("#hotkey-error").textContent = "";
+  invoke("hotkey_pause", { paused: true });
+});
+$("#hotkey-record").addEventListener("blur", stopRecording);
+
+document.addEventListener("keydown", (e) => {
+  if (!recording) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.key === "Escape") return stopRecording();
+  if (["Control", "Alt", "Shift", "Meta", "AltGraph", "OS"].includes(e.key)) {
+    const held = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Super"].filter(Boolean);
+    $("#hotkey-display").textContent = `${held.join("+")}+…`;
+    return;
+  }
+  if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+    $("#hotkey-display").textContent = "Add Ctrl, Alt or Super…";
+    return;
+  }
+  const parts = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Super", keyName(e.code)].filter(Boolean);
+  recording = false;
+  $("#hotkey-record").classList.remove("primary");
+  setHotkey(parts.join("+")).then(() => invoke("hotkey_pause", { paused: false })).then(renderHotkeyStatus);
+}, true);
+
+$("#hotkey-reset").addEventListener("click", () => setHotkey(DEFAULT_HOTKEY));
+
 function renderGeneral() {
   $("#onboarding").hidden = settings.hasCompletedOnboarding;
   $("#onboarding-hotkey").textContent = settings.hotkey;
-  $("#hotkey-display").textContent = settings.hotkey;
+  if (!recording) $("#hotkey-display").textContent = settings.hotkey;
+  // On Wayland the desktop owns the shortcut; changing it here would do nothing.
+  const wayland = info?.session === "wayland";
+  $("#hotkey-record").disabled = wayland;
+  $("#hotkey-reset").hidden = wayland || settings.hotkey === DEFAULT_HOTKEY;
   for (const input of document.querySelectorAll("[data-setting]")) {
     const key = input.dataset.setting;
     if (input.type === "checkbox") input.checked = !!settings[key];
@@ -308,13 +388,30 @@ function renderExcluded() {
   }));
   if (!settings.excludedApps.length) $("#excluded-list").append(el("p", { className: "muted", textContent: "No excluded apps." }));
 }
-$("#add-excluded").addEventListener("click", () => {
-  const name = $("#new-excluded").value.trim().replace(/\.exe$/i, "");
+function addExcluded(raw) {
+  const name = raw.trim().replace(/\.exe$/i, "");
   if (!name) return;
   if (!settings.excludedApps.some((a) => a.toLowerCase() === name.toLowerCase())) settings.excludedApps.push(name);
-  $("#new-excluded").value = "";
   renderExcluded();
   save();
+}
+$("#add-excluded").addEventListener("click", () => {
+  addExcluded($("#new-excluded").value);
+  $("#new-excluded").value = "";
+});
+
+// Fill the list each time it's opened, so it shows what's running now.
+async function loadRunningApps() {
+  const select = $("#running-apps");
+  const apps = await invoke("running_apps");
+  const excluded = new Set(settings.excludedApps.map((a) => a.toLowerCase()));
+  select.replaceChildren(el("option", { value: "", textContent: apps.length ? "Add running app…" : "No other apps found" }),
+    ...apps.filter((a) => !excluded.has(a.toLowerCase())).map((a) => el("option", { value: a, textContent: a })));
+}
+$("#running-apps").addEventListener("focus", loadRunningApps);
+$("#running-apps").addEventListener("change", (e) => {
+  addExcluded(e.target.value);
+  e.target.value = "";
 });
 $("#restore-excluded").addEventListener("click", () => {
   settings.excludedApps = [...defaultExcluded];

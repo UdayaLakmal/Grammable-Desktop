@@ -84,3 +84,29 @@ pub fn probe_selection() -> Probe {
     .join()
     .unwrap_or(Probe::Unknown)
 }
+
+/// Process names of apps with a visible, titled window (for "Add running app").
+pub fn running_apps() -> Vec<String> {
+    use windows_sys::Win32::Foundation::{HWND, LPARAM};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowTextLengthW, IsWindowVisible};
+
+    unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> i32 {
+        unsafe {
+            if IsWindowVisible(hwnd) != 0 && GetWindowTextLengthW(hwnd) > 0 {
+                let pids = &mut *(lparam as *mut Vec<u32>);
+                let mut pid = 0u32;
+                GetWindowThreadProcessId(hwnd, &mut pid);
+                if pid != 0 {
+                    pids.push(pid);
+                }
+            }
+        }
+        1 // keep going
+    }
+
+    let mut pids: Vec<u32> = Vec::new();
+    unsafe { EnumWindows(Some(collect), &mut pids as *mut Vec<u32> as LPARAM) };
+    pids.sort_unstable();
+    pids.dedup();
+    pids.into_iter().filter(|p| *p != std::process::id()).filter_map(process_name).collect()
+}

@@ -23,6 +23,18 @@ pub const LABEL: &str = "popup";
 #[cfg(target_os = "linux")]
 static RELEASES_AT_TRIGGER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+/// Wayland: the trigger came from the shortcut portal, which reports when the
+/// keys are released. A desktop shortcut running `grammable --popup` doesn't.
+#[cfg(target_os = "linux")]
+static FROM_PORTAL: AtomicBool = AtomicBool::new(false);
+
+/// The shortcut portal fired.
+#[cfg(target_os = "linux")]
+pub fn trigger_from_portal(app: &AppHandle, activation_token: Option<String>) {
+    FROM_PORTAL.store(true, Ordering::SeqCst);
+    trigger(app, activation_token);
+}
+
 /// What the page should show.
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "phase", rename_all = "camelCase")]
@@ -210,9 +222,16 @@ fn is_wayland() -> bool {
 #[cfg(target_os = "linux")]
 fn capture_wayland(app: &AppHandle, settings: &crate::settings::Settings) -> Option<View> {
     // Wait for the user to let go of the shortcut, or the copy keys mix with it.
-    let released = platform::wayland::wait_for_release(RELEASES_AT_TRIGGER.load(Ordering::SeqCst), Duration::from_millis(1500));
-    platform::debug("popup", format!("shortcut released: {released}"));
-    std::thread::sleep(Duration::from_millis(120));
+    if FROM_PORTAL.swap(false, Ordering::SeqCst) {
+        let since = RELEASES_AT_TRIGGER.load(Ordering::SeqCst);
+        let released = platform::wayland::wait_for_release(since, Duration::from_millis(1500));
+        platform::debug("popup", format!("shortcut released: {released}"));
+        std::thread::sleep(Duration::from_millis(120));
+    } else {
+        // `grammable --popup` from a desktop shortcut: no release signal, so
+        // give the keys a moment (the Alt key-ups sent before copying cover the rest).
+        std::thread::sleep(Duration::from_millis(400));
+    }
     let text = match tauri::async_runtime::block_on(platform::wayland::copy_selection()) {
         Ok(text) => text,
         Err(e) => {

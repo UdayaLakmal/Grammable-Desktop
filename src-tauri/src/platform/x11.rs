@@ -69,3 +69,19 @@ pub fn modifiers_held() -> bool {
 pub fn probe_selection() -> Probe {
     Probe::Unknown
 }
+
+/// Process names of the windows the window manager lists (for "Add running app").
+pub fn running_apps() -> Vec<String> {
+    let Some((conn, root)) = connect() else { return Vec::new() };
+    let Some(list) = atom(&conn, "_NET_CLIENT_LIST") else { return Vec::new() };
+    let Some(reply) = conn.get_property(false, root, list, AtomEnum::WINDOW, 0, 1024).ok().and_then(|c| c.reply().ok())
+    else {
+        return Vec::new();
+    };
+    let Some(windows) = reply.value32() else { return Vec::new() };
+    let mut pids: Vec<u32> =
+        windows.filter_map(|w| property32(&conn, w, "_NET_WM_PID", AtomEnum::CARDINAL)).collect();
+    pids.sort_unstable();
+    pids.dedup();
+    pids.into_iter().filter(|p| *p != std::process::id()).filter_map(process_name).collect()
+}

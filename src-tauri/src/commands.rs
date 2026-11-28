@@ -115,6 +115,12 @@ pub async fn test_backend(state: State<'_, AppState>, id: BackendId) -> CmdResul
     grammable_core::run_preset(&preset, TEST_SENTENCE, id, &config, false).await.map_err(err)
 }
 
+/// Apps with open windows, for Settings › Privacy › Add running app.
+#[tauri::command]
+pub fn running_apps() -> Vec<String> {
+    crate::platform::running_apps()
+}
+
 #[tauri::command]
 pub fn default_excluded_apps() -> Vec<String> {
     crate::settings::default_excluded_apps()

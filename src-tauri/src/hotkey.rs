@@ -74,7 +74,7 @@ fn register_portal(app: AppHandle, shortcut: String) {
         let bound = crate::platform::wayland::bind_shortcut(&shortcut, move |token| {
             let app = handle.clone();
             // Portal signals arrive on the async runtime; the trigger blocks on keys and the clipboard.
-            std::thread::spawn(move || popup::trigger(&app, token));
+            std::thread::spawn(move || popup::trigger_from_portal(&app, token));
         })
         .await;
         match bound {
@@ -100,4 +100,16 @@ fn register_portal(app: AppHandle, shortcut: String) {
         }
         crate::app::settings_changed(&app);
     });
+}
+
+/// Settings › Keyboard shortcut is recording: let the current shortcut through
+/// to the page instead of opening the popup. Not used on Wayland.
+#[tauri::command]
+pub fn hotkey_pause(app: AppHandle, paused: bool) {
+    if paused {
+        let _ = app.global_shortcut().unregister_all();
+    } else {
+        let shortcut = app.state::<AppState>().settings().hotkey;
+        register(&app, &shortcut);
+    }
 }
