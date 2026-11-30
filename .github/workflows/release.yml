@@ -94,6 +94,8 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
+          find . -mindepth 2 -type f -exec mv {} . \;
+          find . -mindepth 1 -type d -delete
           ls -l
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
