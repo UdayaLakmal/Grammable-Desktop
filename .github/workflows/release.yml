@@ -72,7 +72,7 @@ jobs:
       - name: Test
         run: cargo test --workspace
       - name: Build packages
-        run: npx --yes @tauri-apps/cli@^2 build --verbose --bundles deb,rpm,appimage
+        run: npx --yes @tauri-apps/cli@^2 build --bundles deb,rpm,appimage
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
