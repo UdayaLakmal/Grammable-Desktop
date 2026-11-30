@@ -192,9 +192,9 @@ pub fn button_clicked(app: AppHandle) {
         // The app didn't expose its selection: copy it now. It still has focus,
         // because the button never takes it.
         let text = pending.text.or_else(platform::copy_selection);
-        match guard::check_text(text.as_deref(), &settings) {
-            Verdict::Ok => popup::open_menu(&app, text.unwrap_or_default(), pending.target, Some(pending.anchor)),
-            _ => {} // nothing usable was copied; stay quiet
+        // Nothing usable copied: stay quiet.
+        if guard::check_text(text.as_deref(), &settings) == Verdict::Ok {
+            popup::open_menu(&app, text.unwrap_or_default(), pending.target, Some(pending.anchor));
         }
     });
 }

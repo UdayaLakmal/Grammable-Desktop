@@ -17,7 +17,7 @@ Milestones M1–M4 are written: app shell, hotkey → popup → replace, Wayland
 | M3 Wayland (`platform/wayland.rs`) | **Works on GNOME 50**, from a fresh `.deb` install: shortcut registration, the keyboard-access dialog (in the welcome card), popup focus, menu, AI run and Replace. |
 | M4 G button (`button.rs`, `monitor.rs`, `ui/trigger.html`) | Written, never run: Windows and X11 only, and this machine is on Wayland. |
 | M5 Settings and onboarding | Done. Shortcut recorder (Windows and X11; pauses the shortcut while recording), "Add running app" for excluded apps, manual shortcut steps for Wayland desktops without the shortcut portal, and the welcome card's keyboard-access step. |
-| M6 release | CI builds the Windows installer and Linux `.deb` on every push. Still to do: the tagged release workflow, AppImage/`.rpm`/`.msi`, signing, winget and the README. |
+| M6 release | `release.yml`: a `v*` tag builds NSIS + `.msi` (Windows) and `.deb` + `.rpm` + AppImage (Linux, on Ubuntu 22.04 for glibc 2.35), and attaches them with `SHA256SUMS.txt` to a **draft** release. Running it by hand builds the files without a release. `winget.yml` runs on publish, gated by the `WINGET_ENABLED` variable. README rewritten. Still to do: SignPath application, the first winget submission by hand, and deleting this file at v0.1.0. |
 
 ### M3: Wayland notes
 - **RemoteDesktop portal** (keyboard only) plus the **Clipboard portal** on the same session.

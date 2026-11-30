@@ -126,8 +126,7 @@ mod tests {
 
     #[test]
     fn round_trips_through_json() {
-        let mut s = Settings::default();
-        s.default_backend = BackendId::Gemini;
+        let mut s = Settings { default_backend: BackendId::Gemini, ..Settings::default() };
         s.backends.models.insert(BackendId::Ollama, "llama3.2".into());
         s.excluded_apps = vec!["Foo".into()];
         let back: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();

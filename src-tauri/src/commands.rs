@@ -300,11 +300,11 @@ pub async fn wayland_connect(window: tauri::WebviewWindow) -> CmdResult<()> {
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         let x11_parent = match window.window_handle().map(|h| h.as_raw()) {
-            Ok(RawWindowHandle::Xlib(h)) => Some(h.window as u64),
+            Ok(RawWindowHandle::Xlib(h)) => Some(h.window),
             Ok(RawWindowHandle::Xcb(h)) => Some(u64::from(h.window.get())),
             _ => None,
         };
-        return crate::platform::wayland::connect(x11_parent).await;
+        crate::platform::wayland::connect(x11_parent).await
     }
     #[cfg(not(target_os = "linux"))]
     {
