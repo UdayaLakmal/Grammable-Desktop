@@ -65,7 +65,10 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
             librsvg2-dev libxdo-dev libxtst-dev patchelf rpm file
       - uses: dtolnay/rust-toolchain@stable
+      # Its own cache: objects built on newer Ubuntu need a newer glibc to link.
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: ubuntu-22.04
       - name: Test
         run: cargo test --workspace
       - name: Build packages
