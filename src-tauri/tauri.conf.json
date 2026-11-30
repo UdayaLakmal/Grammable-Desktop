@@ -16,6 +16,10 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
+    "publisher": "Udaya Lakmal",
+    "copyright": "Copyright (C) 2026 Udaya Lakmal",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/UdayaLakmal/Grammable-Desktop",
     "shortDescription": "Free AI writing assistant: fix grammar, change tone, rewrite text in any app",
     "icon": [
       "icons/32x32.png",
