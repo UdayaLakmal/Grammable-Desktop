@@ -1,0 +1,23 @@
+# Rebuild grammable.codenvia.com when a release is published, so its download
+# buttons, versions and checksums point at the new files.
+# Needs the repository secret PAGES_DEPLOY_HOOK (Cloudflare Pages deploy hook URL).
+name: Rebuild website
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages build
+        env:
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$PAGES_DEPLOY_HOOK" ]; then
+            curl -fsS -X POST "$PAGES_DEPLOY_HOOK" > /dev/null && echo "Website rebuild triggered"
+          else
+            echo "PAGES_DEPLOY_HOOK is not set; skipping website rebuild"
+          fi
