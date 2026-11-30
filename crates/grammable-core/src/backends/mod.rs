@@ -253,7 +253,7 @@ pub async fn complete(id: BackendId, config: &BackendConfig, request: &AiRequest
         BackendId::Devin => cli::devin(config, request).await,
         BackendId::Ollama => http::ollama(config, request).await,
         BackendId::OpenAiCompatible => http::openai_compatible(config, request).await,
-        BackendId::BuiltIn => builtin::check(&request.text),
+        BackendId::BuiltIn => builtin::check_async(request.text.clone()).await,
     }
 }
 

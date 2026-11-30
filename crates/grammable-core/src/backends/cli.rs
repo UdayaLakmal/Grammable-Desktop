@@ -21,7 +21,7 @@ pub fn executable(id: BackendId, config: &BackendConfig) -> Option<PathBuf> {
     let found = shell_env::find_executable(name, custom);
     // Not on PATH: use a copy bundled with a desktop app or editor extension, if any.
     // Not when the user set a path; a wrong custom path should show as missing.
-    let no_custom_path = custom.map_or(true, |p| p.trim().is_empty());
+    let no_custom_path = custom.is_none_or(|p| p.trim().is_empty());
     if found.is_none() && no_custom_path {
         return shell_env::bundled(name);
     }
