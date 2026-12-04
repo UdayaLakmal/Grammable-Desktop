@@ -18,7 +18,8 @@ or the built-in offline checker.**
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Grammable-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/udayalakmal)
 
 [**Download**](https://github.com/UdayaLakmal/Grammable-Desktop/releases/latest) ·
-[Install](#installation) ·
+[Windows](#-windows-10--11) ·
+[Linux](#-linux) ·
 [How it works](#how-it-works) ·
 [AI backends](#supported-ai-backends) ·
 [Presets](#custom-presets) ·
@@ -36,6 +37,53 @@ On a Mac? Use [Grammable for macOS](https://github.com/UdayaLakmal/Grammable).
 Paying a monthly subscription for a grammar checker when you **already pay for Claude, ChatGPT or Gemini** — or can run a free local model — makes no sense.
 
 Grammable is a small **tray app** that turns the AI tools already on your computer into a **system-wide writing assistant**. If Claude Code, Codex or Gemini CLI is signed in, Grammable simply runs it, on the plan you already pay for. No API keys to paste, nothing new to buy.
+
+## Install
+
+Pick your system below. Every version is on the [**Releases**](https://github.com/UdayaLakmal/Grammable-Desktop/releases/latest) page.
+
+### 🪟 Windows 10 / 11
+
+1. From [**Releases**](https://github.com/UdayaLakmal/Grammable-Desktop/releases/latest), download **`Grammable_x.y.z_x64-setup.exe`** and run it.
+   - It installs for your user only; no admin rights needed.
+   - For managed, per-machine installs, use the **`.msi`** instead.
+2. The installer isn't code-signed yet (see [Code signing](#code-signing-policy)), so Windows SmartScreen may say *"Windows protected your PC"*. Click **More info → Run anyway**.
+3. Look for the **G** icon in the system tray (it may be under the **^** arrow), and press **`Ctrl+Alt+G`** on any selected text.
+
+**winget** (coming soon — awaiting review): `winget install UdayaLakmal.Grammable`
+
+### 🐧 Linux
+
+From [**Releases**](https://github.com/UdayaLakmal/Grammable-Desktop/releases/latest), download the package for your distribution:
+
+| Distribution | File | Install |
+|---|---|---|
+| Ubuntu 22.04+, Debian 12+, Mint, Pop!_OS | `.deb` | `sudo apt install ./Grammable_x.y.z_amd64.deb` |
+| Fedora, openSUSE, RHEL | `.rpm` | `sudo dnf install ./Grammable-x.y.z-1.x86_64.rpm` |
+| Any other distribution | `.AppImage` | `chmod +x Grammable_*.AppImage`, then run it |
+
+Open **Grammable** from your app menu. The **G** icon appears in the system tray (on GNOME this needs the *AppIndicator* extension, which Ubuntu includes). Then press **`Ctrl+Alt+G`** on any selected text.
+
+**On Wayland (GNOME, KDE)**, Wayland doesn't let apps read the keyboard or type into other windows directly, so Grammable uses the desktop's *portals*. Two prompts appear once:
+
+- **Shortcut:** your desktop asks you to confirm the `Ctrl+Alt+G` shortcut. Change it later in your system settings (GNOME: Settings › Apps › Grammable). If your desktop has no shortcut portal, Settings › General shows how to bind a custom shortcut to `grammable --popup`.
+- **Keyboard access:** to copy your selection and paste the result back, Grammable asks for keyboard access. GNOME shows this as a *Remote Desktop* request — Grammable only uses the keyboard, never your screen. Without it, Grammable shows **Copy** instead of **Replace**.
+
+### Set up an AI backend (optional)
+
+Grammable works out of the box with the **built-in checker** (English spelling and grammar). For tone changes and rewrites, install any one of:
+
+```bash
+# Reuse a subscription you already have (cloud)
+npm install -g @anthropic-ai/claude-code && claude     # sign in once
+npm install -g @openai/codex && codex                  # sign in once
+npm install -g @google/gemini-cli && gemini            # sign in once
+
+# Or 100% offline and free: https://ollama.com/download
+ollama pull llama3.2
+```
+
+Then pick it in **Settings › AI Backends**, and press **Test**.
 
 ## Features
 
@@ -63,50 +111,6 @@ Grammable is a small **tray app** that turns the AI tools already on your comput
    - *Grammar fixes* → tick the changes you want.
    - *Rewrites* → edit the new text if you like.
 5. Press **Replace** (`Enter`) to put it back in place, or **Copy** (`Ctrl+Shift+C`).
-
-## Installation
-
-Download from [**Releases**](https://github.com/UdayaLakmal/Grammable-Desktop/releases/latest).
-
-### Windows 10 / 11
-
-1. Download **`Grammable_x.y.z_x64-setup.exe`** and run it. It installs for your user only; no admin rights needed.
-   (A **`.msi`** is also available for managed, per-machine installs.)
-2. The installer isn't code-signed yet (see [Code signing](#code-signing-policy)), so Windows SmartScreen may say *"Windows protected your PC"*. Click **More info → Run anyway**.
-3. Look for the **G** icon in the system tray (it may be under the **^** arrow).
-
-### Linux
-
-| Distribution | Package |
-|---|---|
-| Ubuntu 22.04+, Debian 12+, Mint, Pop!_OS | `.deb` — `sudo apt install ./Grammable_x.y.z_amd64.deb` |
-| Fedora, openSUSE, RHEL | `.rpm` — `sudo dnf install ./Grammable-x.y.z-1.x86_64.rpm` |
-| Anything else | `.AppImage` — `chmod +x Grammable_*.AppImage` and run it |
-
-Open **Grammable** from your app menu. The **G** icon appears in the system tray. On GNOME it needs the *AppIndicator* extension, which Ubuntu includes.
-
-#### Wayland (GNOME, KDE)
-
-Wayland doesn't let apps read the keyboard or type into other windows directly, so Grammable uses the desktop's *portals*:
-
-- **Shortcut:** on first run your desktop asks you to confirm the `Ctrl+Alt+G` shortcut. Change it later in your system settings (GNOME: Settings › Apps › Grammable). If your desktop has no shortcut portal, Settings › General shows how to bind a custom shortcut to `grammable --popup`.
-- **Keyboard access:** to copy your selection and paste the result back, Grammable asks once for keyboard access. GNOME shows this as a *Remote Desktop* request — Grammable only uses the keyboard, never your screen. Without it, Grammable shows **Copy** instead of **Replace**.
-
-### Set up an AI backend (optional)
-
-Grammable works out of the box with the **built-in checker** (English spelling and grammar). For tone changes and rewrites, install any one of:
-
-```bash
-# Reuse a subscription you already have (cloud)
-npm install -g @anthropic-ai/claude-code && claude     # sign in once
-npm install -g @openai/codex && codex                  # sign in once
-npm install -g @google/gemini-cli && gemini            # sign in once
-
-# Or 100% offline and free: https://ollama.com/download
-ollama pull llama3.2
-```
-
-Then pick it in **Settings › AI Backends**, and press **Test**.
 
 ## Supported AI backends
 
